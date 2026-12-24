@@ -1,0 +1,316 @@
+// Reference Prisma schema for production MySQL deployment
+// Matches the TypeScript domain models used in src/types/legal.ts
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MANAGING_LAWYER
+  LEGAL_EXPERT
+  SECRETARY
+}
+
+enum ClientType {
+  NATURAL
+  LEGAL
+}
+
+enum CaseDomain {
+  CIVIL
+  REAL_ESTATE
+  COMMERCIAL
+  CRIMINAL
+}
+
+enum CaseStatus {
+  IN_PROGRESS
+  CLOSED
+  ACTION_REQUIRED
+}
+
+enum AdliranSpeedMode {
+  SLOW
+  NORMAL
+  FAST
+}
+
+enum AdliranSyncSource {
+  EXTENSION
+  BOOKMARKLET
+  TEST_SIMULATION
+}
+
+enum AdliranSyncStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+enum CalendarEventType {
+  HEARING
+  FOLLOW_UP
+  CLIENT_CALL
+  DEFECT_FIX
+  CLIENT_MEETING
+  APPEAL_DEADLINE
+  EXPERT_CALL
+  GENERAL
+}
+
+enum CalendarEventSource {
+  MANUAL
+  NOTICE_SYSTEM
+}
+
+enum CalendarEventPriority {
+  URGENT
+  IMPORTANT
+  NORMAL
+  LOW
+}
+
+enum CalendarEventStatus {
+  SCHEDULED
+  DONE
+  CANCELLED
+}
+
+enum ReminderChannel {
+  IN_APP
+  SMS
+  TELEGRAM
+  BALE
+}
+
+enum ReminderStatus {
+  PENDING
+  SENT
+  CANCELLED
+}
+
+enum ConversationType {
+  DIRECT
+  GROUP
+  CHANNEL
+}
+
+enum ConversationMemberRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum ChatMessageType {
+  TEXT
+  EVENT_CARD
+  SYSTEM
+}
+
+model OfficeUser {
+  id            String       @id @default(cuid())
+  fullName      String
+  role          UserRole
+  roleLabel     String
+  licenseNumber String?
+  email         String       @unique
+  avatarPath    String?
+  createdAt     DateTime     @default(now())
+
+  syncTokens    SyncToken[]
+  syncJobs      AdliranSyncJob[]
+  chatMembers   ChatMember[]
+  sentMessages  ChatMessage[]
+  createdEvents CalendarEvent[]
+}
+
+model Client {
+  id               String          @id @default(cuid())
+  fullName         String
+  nationalId       String          @unique
+  clientType       ClientType      @default(NATURAL)
+  phone            String
+  email            String?
+  address          String          @default("تهران")
+  notes            String          @db.Text
+  registeredShamsi String
+  externalRef      String?         @unique
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  cases            LegalCase[]
+  calendarEvents   CalendarEvent[]
+}
+
+model LegalCase {
+  id                String          @id @default(cuid())
+  caseNumber        String          @unique
+  title             String
+  domain            CaseDomain
+  status            CaseStatus      @default(IN_PROGRESS)
+  courtBranch       String
+  opposingParty     String
+  claimAmountRial   BigInt?
+  summary           String          @db.Text
+  filedShamsi       String
+  nextHearingShamsi String?
+  contractNumber    String?         @unique
+  clientId          String
+  assigneeName      String
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  client            Client          @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  calendarEvents    CalendarEvent[]
+  conversations     ChatConversation[]
+}
+
+model SyncToken {
+  id          String     @id @default(cuid())
+  label       String
+  tokenHash   String     @unique
+  tokenPrefix String
+  createdById String
+  createdAt   DateTime   @default(now())
+  lastUsedAt  DateTime?
+  revokedAt   DateTime?
+
+  createdBy   OfficeUser @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  syncJobs    AdliranSyncJob[]
+
+  @@index([createdById, revokedAt])
+}
+
+model AdliranSyncJob {
+  id              String            @id @default(cuid())
+  source          AdliranSyncSource
+  speedMode       AdliranSpeedMode  @default(NORMAL)
+  status          AdliranSyncStatus @default(PENDING)
+  totalContracts  Int               @default(0)
+  readCount       Int               @default(0)
+  newClientsCount Int               @default(0)
+  duplicateCount  Int               @default(0)
+  failedCount     Int               @default(0)
+  durationSec     Int               @default(0)
+  summaryJson     Json?
+  errorMessage    String?           @db.Text
+  startedAt       DateTime          @default(now())
+  finishedAt      DateTime?
+  triggeredById   String?
+  syncTokenId     String?
+
+  triggeredBy     OfficeUser?       @relation(fields: [triggeredById], references: [id], onDelete: SetNull)
+  syncToken       SyncToken?        @relation(fields: [syncTokenId], references: [id], onDelete: SetNull)
+
+  @@index([startedAt])
+}
+
+model CalendarEvent {
+  id                   String                @id @default(cuid())
+  title                String
+  eventType            CalendarEventType
+  source               CalendarEventSource   @default(MANUAL)
+  priority             CalendarEventPriority @default(NORMAL)
+  status               CalendarEventStatus   @default(SCHEDULED)
+  shamsiDate           String
+  timeLabel            String
+  location             String                @default("")
+  notes                String                @db.Text
+  externalRef          String?               @unique
+  caseId               String?
+  clientId             String?
+  createdById          String?
+  sourceMessageId      String?               @unique
+  linkedConversationId String?
+  linkedCardMessageId  String?               @unique
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  case                 LegalCase?            @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  client               Client?               @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  createdBy            OfficeUser?           @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  sourceMessage        ChatMessage?          @relation("MessageToSourceEvent", fields: [sourceMessageId], references: [id], onDelete: SetNull)
+  linkedCardMessage    ChatMessage?          @relation("EventToCardMessage", fields: [linkedCardMessageId], references: [id], onDelete: SetNull)
+  linkedConversation   ChatConversation?     @relation("ConversationLinkedEvents", fields: [linkedConversationId], references: [id], onDelete: SetNull)
+  reminders            EventReminder[]
+
+  @@index([shamsiDate, status])
+  @@index([caseId])
+  @@index([clientId])
+}
+
+model EventReminder {
+  id            String          @id @default(cuid())
+  eventId       String
+  offsetMinutes Int
+  channel       ReminderChannel
+  status        ReminderStatus  @default(PENDING)
+  sentAt        DateTime?
+  createdAt     DateTime        @default(now())
+
+  event         CalendarEvent   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, status])
+}
+
+model ChatConversation {
+  id              String           @id @default(cuid())
+  type            ConversationType
+  title           String
+  description     String?          @db.Text
+  caseId          String?
+  pinnedMessageId String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  case            LegalCase?       @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  members         ChatMember[]
+  messages        ChatMessage[]
+  linkedEvents    CalendarEvent[]  @relation("ConversationLinkedEvents")
+
+  @@index([type, updatedAt])
+}
+
+model ChatMember {
+  id             String                 @id @default(cuid())
+  conversationId String
+  userId         String
+  role           ConversationMemberRole @default(MEMBER)
+  lastReadAt     DateTime?
+  joinedAt       DateTime               @default(now())
+
+  conversation   ChatConversation       @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           OfficeUser             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+}
+
+model ChatMessage {
+  id               String          @id @default(cuid())
+  conversationId   String
+  senderId         String
+  messageType      ChatMessageType @default(TEXT)
+  content          String          @db.Text
+  replyToId        String?
+  attachmentsJson  Json?
+  linkedEventId    String?
+  createdAt        DateTime        @default(now())
+  editedAt         DateTime?
+
+  conversation     ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender           OfficeUser       @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  replyTo          ChatMessage?     @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies          ChatMessage[]    @relation("MessageReplies")
+  originatedEvent  CalendarEvent?   @relation("MessageToSourceEvent")
+  cardForEvent     CalendarEvent?   @relation("EventToCardMessage")
+
+  @@index([conversationId, createdAt])
+  @@index([linkedEventId])
+}

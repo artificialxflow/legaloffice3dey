@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="avatarBg" x1="0" y1="0" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#163660"/>
+      <stop offset="100%" stop-color="#0F294A"/>
+    </linearGradient>
+  </defs>
+  <rect width="96" height="96" rx="48" fill="url(#avatarBg)"/>
+  <circle cx="48" cy="36" r="16" fill="#E2E8F0"/>
+  <path d="M20 82C22 66 33 58 48 58C63 58 74 66 76 82" fill="#CBD5E1"/>
+  <path d="M42 58L48 70L54 58" fill="#0F294A"/>
+  <path d="M48 61L45.5 76H50.5L48 61Z" fill="#D4AF37"/>
+  <circle cx="48" cy="48" r="46" stroke="#D4AF37" stroke-opacity="0.45" stroke-width="2"/>
+</svg>

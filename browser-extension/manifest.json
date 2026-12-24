@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "ورود امن موکلان از عدل ایران — دفتر وکالت سعید نقدی",
+  "version": "1.0.0",
+  "description": "استخراج امن قراردادها و ابلاغیه‌ها از سشن فعال مرورگر خود وکیل در lawyer.adliran.ir بدون دریافت یا ذخیره رمز عبور.",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": [
+    "https://lawyer.adliran.ir/*",
+    "http://localhost:3000/*",
+    "https://law.saeednaghdi.ir/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ورود امن از عدل ایران"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://lawyer.adliran.ir/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

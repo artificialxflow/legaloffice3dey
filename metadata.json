@@ -1,0 +1,6 @@
+{
+  "name": "دفتر وکالت سعید نقدی — دستیار هوشمند حقوقی",
+  "description": "سامانه هوشمند مدیریت دفتر وکالت، پرونده‌های قضایی، بایگانی OCR و عامل حقوقی با نظارت وکیل (HITL)",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

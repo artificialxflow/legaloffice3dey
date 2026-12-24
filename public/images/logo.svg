@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="goldGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6DC7A"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#A8821B"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0F294A" stroke="url(#goldGrad)" stroke-width="1.75"/>
+  <path d="M32 13V47" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="32" cy="12" r="3" fill="url(#goldGrad)"/>
+  <path d="M16 22H48" stroke="url(#goldGrad)" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="16" cy="22" r="2.2" fill="#F6DC7A"/>
+  <circle cx="48" cy="22" r="2.2" fill="#F6DC7A"/>
+  <path d="M16 22L10.5 34.5H21.5L16 22Z" stroke="url(#goldGrad)" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M9.5 34.5C9.5 38.2 12.4 40.5 16 40.5C19.6 40.5 22.5 38.2 22.5 34.5H9.5Z" fill="url(#goldGrad)"/>
+  <path d="M48 22L42.5 34.5H53.5L48 22Z" stroke="url(#goldGrad)" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M41.5 34.5C41.5 38.2 44.4 40.5 48 40.5C51.6 40.5 54.5 38.2 54.5 34.5H41.5Z" fill="url(#goldGrad)"/>
+  <path d="M22 50H42" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M26 47H38" stroke="url(#goldGrad)" stroke-width="2" stroke-linecap="round"/>
+  <path d="M24 17.5L28.5 17.5L32 14L35.5 17.5L40 17.5" stroke="#F6DC7A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+  <circle cx="24" cy="17.5" r="1.4" fill="#F6DC7A"/>
+  <circle cx="40" cy="17.5" r="1.4" fill="#F6DC7A"/>
+</svg>
